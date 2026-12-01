@@ -35,9 +35,9 @@ Put these in `data/raw/`:
 | --- | --- |
 | `tranco.csv` | Tranco top 1M list, https://tranco-list.eu/ (unzipped, `rank,domain`) |
 | `umudga/` | UMUDGA dataset, https://data.mendeley.com/datasets/y8ph45msv8 (extracted; the loader finds the per-family domain lists) |
-| `words.txt` | Optional English word list, one word per line |
+| `words.txt` | English word list, one word per line: https://raw.githubusercontent.com/first20hours/google-10000-english/master/google-10000-english-no-swears.txt |
 
-Record the Tranco list ID you used in this README for reproducibility.
+**Tranco list used:** ID `N2V3W` (generated 2026-11-30), https://tranco-list.eu/list/N2V3W/1000000
 
 ## Run
 

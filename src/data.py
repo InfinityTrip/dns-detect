@@ -45,6 +45,12 @@ def load_umudga(root: Path = C.UMUDGA_DIR, n_per_family: int = C.N_PER_FAMILY,
     files = [f for f in root.rglob("*")
              if f.is_file() and f.suffix.lower() in {".txt", ".csv", ".list", ""}
              and "feature" not in str(f).lower() and "arff" not in str(f).lower()]
+    # UMUDGA keeps domain lists in <family>/list/; the archive also has .txt
+    # wordlists and docs elsewhere. If list/ folders exist, read only those.
+    in_list = [f for f in files if f.parent.name.lower() == "list"]
+    if in_list:
+        files = in_list
+    files = [f for f in files if _family_for(f, root) not in C.EXCLUDE_FAMILIES]
     files.sort(key=lambda f: f.stat().st_size)
     cap = n_per_family * 3
     seen = defaultdict(set)
@@ -97,7 +103,16 @@ def build_dataset(tranco: pd.DataFrame, dga: pd.DataFrame, seed: int = C.SEED):
     df = df[df["sld"].str.len() > 0]
     df = df.drop_duplicates(subset=["sld", "label"])
     both = set(df.loc[df.label == 0, "sld"]) & set(df.loc[df.label == 1, "sld"])
-    df = df[~df["sld"].isin(both)].reset_index(drop=True)
+    df = df[~df["sld"].isin(both)]
+    # reindex so families emptied entirely by the overlap step show up as 0
+    sizes = (df.loc[df.label == 1, "family"].value_counts()
+             .reindex(dga["family"].unique(), fill_value=0))
+    small = sorted(sizes[sizes < C.MIN_FAMILY_SIZE].index)
+    if small:
+        print(f"Dropped families with < {C.MIN_FAMILY_SIZE} distinct labels "
+              f"(randomness is in the subdomain): "
+              + ", ".join(f"{f} ({sizes[f]})" for f in small))
+    df = df[~df["family"].isin(small)].reset_index(drop=True)
 
     ngram_fit = [split_domain(d)[1] for d in fit_part["domain"]]
     allow = set(split_domain(d)[1] for d in
