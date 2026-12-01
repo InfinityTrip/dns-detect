@@ -1,0 +1,9 @@
+# Raw and processed data stay local (size + privacy)
+data/raw/
+data/processed/
+*.pcap
+*.pcapng
+results/artifacts.joblib
+__pycache__/
+.venv/
+.ipynb_checkpoints/

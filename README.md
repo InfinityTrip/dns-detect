@@ -1,0 +1,88 @@
+# DNS Analytics and Malicious Domain Detection
+
+CS 462 final project. Detects algorithmically generated (DGA) domains from the
+domain name alone, compares a simple entropy threshold with machine learning,
+tests generalization to malware families never seen in training, and shows the
+results in a Streamlit dashboard. Optionally scores a real DNS capture to count
+false alarms.
+
+## Results
+
+| Detector | PR-AUC (random split) | PR-AUC (family holdout) | Recall at 0.1% FPR | Precision at 1% prevalence |
+| --- | --- | --- | --- | --- |
+| Entropy threshold | | | | |
+| Allowlist + entropy | | | | |
+| Random Forest | | | | |
+| Isolation Forest | | | | |
+
+Fill in from `python run_pipeline.py evaluate` output.
+
+## Setup
+
+Python 3.10+.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Data (not in the repo)
+
+Put these in `data/raw/`:
+
+| File | Source |
+| --- | --- |
+| `tranco.csv` | Tranco top 1M list, https://tranco-list.eu/ (unzipped, `rank,domain`) |
+| `umudga/` | UMUDGA dataset, https://data.mendeley.com/datasets/y8ph45msv8 (extracted; the loader finds the per-family domain lists) |
+| `words.txt` | Optional English word list, one word per line |
+
+Record the Tranco list ID you used in this README for reproducibility.
+
+## Run
+
+```bash
+python run_pipeline.py all                    # build dataset + train + evaluate
+python run_pipeline.py live --pcap my.pcapng  # optional: score your own DNS capture
+streamlit run app.py                          # dashboard
+```
+
+Outputs: `data/processed/dns.duckdb` (tables `dataset`, `metrics`, `test_scores`,
+`family_recall`, `feature_importance`, `live_*`) and plots in `results/`.
+
+## Method
+
+- **Features** are computed on the registrable label (`example` in
+  `cdn.example.co.uk`): length, character entropy, digit ratio, vowel ratio,
+  longest consonant run, hyphens, distinct-character ratio, character 3-gram
+  log-likelihood, dictionary-word coverage, and whether the TLD is common.
+- **The 3-gram model** is fit on 100k Tranco domains that are never used for
+  training or testing.
+- **Detectors:** entropy threshold; Tranco top-10k allowlist + entropy; Random
+  Forest; Isolation Forest trained on benign names only.
+- **Thresholds** are set on the validation set so 0.1% of benign names are flagged.
+- **Evaluation:** a stratified 70/15/15 split, and a family-holdout split where
+  5 malware families are absent from training. Precision is also reported at
+  realistic malicious shares of 1% and 0.1%.
+
+## Privacy
+
+Raw captures never leave your machine: `data/` and `*.pcap*` are git-ignored,
+client IPs are salted-hashed at parse time (set `DNS_SALT`), and only aggregate
+results are published.
+
+## Project layout
+
+```
+run_pipeline.py      one command, pipeline steps
+app.py               Streamlit dashboard
+src/config.py        all settings
+src/data.py          loading, sampling, splits
+src/domains.py       hostname -> (subdomain, label, suffix)
+src/features.py      lexical features, 3-gram model, word coverage
+src/models.py        the four detectors and thresholding
+src/evaluate.py      experiments, metrics, plots
+src/live.py          pcap parsing, live scoring, false-positive summary
+src/storage.py       DuckDB (CSV fallback)
+tests/make_synthetic.py  fake inputs for a smoke test
+```
