@@ -109,4 +109,6 @@ else:
     pick = st.selectbox("Drill down on a domain", top.domain.head(50))
     row = dataset[dataset.domain == pick]
     if len(row):
-        st.write(row[["domain", "family", "sld", "tld", *feature_names()]].T.rename(columns=lambda _: "value"))
+        detail = row[["domain", "family", "sld", "tld", *feature_names()]].iloc[0]
+        detail = detail.map(lambda v: f"{v:.3f}" if isinstance(v, float) else str(v))
+        st.table(detail.rename("value"))
