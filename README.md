@@ -10,12 +10,23 @@ false alarms.
 
 | Detector | PR-AUC (random split) | PR-AUC (family holdout) | Recall at 0.1% FPR | Precision at 1% prevalence |
 | --- | --- | --- | --- | --- |
-| Entropy threshold | | | | |
-| Allowlist + entropy | | | | |
-| Random Forest | | | | |
-| Isolation Forest | | | | |
+| Entropy threshold | 0.754 | 0.278 | 0.059 | 0.355 |
+| Allowlist + entropy | 0.755 | 0.279 | 0.059 | 0.355 |
+| Random Forest | **0.967** | **0.685** | **0.390** | **0.829** |
+| Isolation Forest | 0.803 | 0.320 | 0.022 | 0.294 |
 
-Fill in from `python run_pipeline.py evaluate` output.
+From `python run_pipeline.py evaluate`. Recall and precision columns are for the
+random split, at the threshold that flags 0.1% of benign validation names.
+At 0.1% prevalence the Random Forest's precision drops to 0.324.
+
+- **Held-out families (Random Forest recall):** qakbot 0.55, necurs 0.44,
+  ramdo 0.41, and 0.00 for the word-based matsnu and pizd.
+- **Word-based DGAs are the failure case:** matsnu, pizd, suppobox 1-3 and the
+  four gozi variants have 0% recall even in the random split.
+- **Strongest features** (permutation importance): `ngram_score` (0.234),
+  then `length` (0.074).
+- **TLD ablation** (`USE_TLD_FEATURE = False`): Random Forest PR-AUC 0.964
+  (random) and 0.703 (holdout), so the model does not rely on the TLD.
 
 ## Setup
 
