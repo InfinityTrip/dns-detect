@@ -10,10 +10,10 @@ false alarms.
 
 | Detector | PR-AUC (random split) | PR-AUC (family holdout) | Recall at 0.1% FPR | Precision at 1% prevalence |
 | --- | --- | --- | --- | --- |
-| Entropy threshold | | | | |
-| Allowlist + entropy | | | | |
-| Random Forest | | | | |
-| Isolation Forest | | | | |
+| Entropy threshold | 0.754 | 0.278 | 0.059 | 0.355 |
+| Allowlist + entropy | 0.755 | 0.279 | 0.059 | 0.355 |
+| Random Forest | **0.967** | **0.685** | **0.390** | **0.829** |
+| Isolation Forest | 0.803 | 0.320 | 0.022 | 0.294 |
 
 Fill in from `python run_pipeline.py evaluate` output.
 
